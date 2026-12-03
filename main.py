@@ -1,34 +1,32 @@
-"""One-Line Office Joke Laugh-Off - make.fun entry.
+"""One-Line Office Joke Laugh-Off entry.
 
-Writes the one-line office joke to entry.txt in MAKEFUN_OUTPUT_DIR
-(fallback /output). Deterministic, stdlib only, no network, no clock.
+Writes the final one-line office joke to entry.txt.
+Stdlib only (os). Deterministic, no network, no reads outside the repo.
 """
 
 import os
 
-ENTRY = (
-    "The company sent a survey asking if I feel valued at work. "
-    "The only options were 'Yes' and 'Absolutely.'"
-)
+JOKE = "The company sent a survey asking if I feel valued at work. The only options were 'Yes' and 'Absolutely.'"
+
+
+def validate_joke(text):
+    """Internal gate: the entry must be one non-blank line, 1-200 chars."""
+    if not text or not text.strip():
+        raise ValueError("joke must not be blank")
+    if "\n" in text or "\r" in text:
+        raise ValueError("joke must be exactly one line")
+    if not 1 <= len(text) <= 200:
+        raise ValueError("joke must be 1-200 characters, got %d" % len(text))
+    return text
 
 
 def main():
-    line = ENTRY
-    if not line or line != line.strip():
-        raise SystemExit("entry must be non-blank with no leading/trailing whitespace")
-    if "\n" in line or "\r" in line:
-        raise SystemExit("entry must be a single line")
-    if not 1 <= len(line) <= 200:
-        raise SystemExit("entry must be 1-200 characters")
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    joke = validate_joke(JOKE)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(line)
-    with open(path, "rb") as f:
-        written = f.read()
-    if written != line.encode("utf-8"):
-        raise SystemExit("written entry.txt does not match the gated line")
+        f.write(joke)
 
 
 if __name__ == "__main__":
